@@ -1,21 +1,27 @@
 package ua.easyprefix.client;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
 /**
- * Lightweight admin panel. All actions are sent as normal server commands,
- * so the server remains responsible for permission checks and validation.
+ * Admin panel with a separate online-player list. Each player row has its own
+ * prefix, group and teleport actions; fields never overlap the action buttons.
  */
 public final class EasyPrefixScreen extends Screen {
-    private EditBox playerField;
     private EditBox prefixField;
     private EditBox groupField;
-    private String status = "Дії доступні адміністраторам (OP level 2+)";
+    private boolean showPlayers;
+    private int page;
+    private String status = "Потрібні стандартні права адміністратора (OP).";
 
     public EasyPrefixScreen() {
         super(Component.literal("EasyPrefix — панель адміністратора"));
@@ -24,40 +30,87 @@ public final class EasyPrefixScreen extends Screen {
     @Override
     protected void init() {
         int center = this.width / 2;
-        int left = center - 110;
-        int top = Math.max(34, this.height / 2 - 112);
+        int left = center - 160;
+        int top = Math.max(12, this.height / 2 - 145);
 
-        playerField = new EditBox(this.font, left, top + 24, 220, 20, Component.literal("Нік гравця"));
-        playerField.setMaxLength(16);
-        playerField.setHint(Component.literal("Нік гравця"));
-        addRenderableWidget(playerField);
-
-        prefixField = new EditBox(this.font, left, top + 68, 220, 20, Component.literal("Префікс"));
-        prefixField.setMaxLength(48);
-        prefixField.setHint(Component.literal("Наприклад: [Admin]"));
+        prefixField = new EditBox(this.font, left, top + 24, 320, 20, Component.literal("Префікс"));
+        prefixField.setMaxLength(64);
+        prefixField.setHint(Component.literal("Префікс: &7[Модератор] &6"));
         addRenderableWidget(prefixField);
 
-        groupField = new EditBox(this.font, left, top + 112, 220, 20, Component.literal("Група"));
+        groupField = new EditBox(this.font, left, top + 52, 320, 20, Component.literal("Група"));
         groupField.setMaxLength(32);
-        groupField.setHint(Component.literal("Наприклад: moderator"));
+        groupField.setHint(Component.literal("Назва групи, наприклад moderator"));
         addRenderableWidget(groupField);
 
-        addRenderableWidget(Button.builder(Component.literal("Застосувати префікс"), button -> setPrefix())
-            .bounds(left, top + 94, 220, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Призначити групу"), button -> setGroup())
-            .bounds(left, top + 138, 220, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Телепортуватися до гравця"), button -> teleport())
-            .bounds(left, top + 166, 220, 20).build());
+        List<String> players = getOnlinePlayers();
+        addRenderableWidget(Button.builder(
+            Component.literal(showPlayers ? "Сховати список гравців" : "Показати гравців (" + players.size() + ")"),
+            button -> {
+                showPlayers = !showPlayers;
+                page = 0;
+                init();
+            }).bounds(left, top + 82, 320, 20).build());
+
+        if (showPlayers) {
+            int listTop = top + 112;
+            int rows = visibleRows(top);
+            int start = page * rows;
+            int end = Math.min(players.size(), start + rows);
+
+            for (int i = start; i < end; i++) {
+                String playerName = players.get(i);
+                int y = listTop + (i - start) * 23;
+                addRenderableWidget(Button.builder(Component.literal(playerName), button -> {
+                    status = "Обрано гравця: " + playerName;
+                }).bounds(left, y, 132, 20).build());
+
+                addRenderableWidget(Button.builder(Component.literal("Префікс"), button -> applyPrefix(playerName))
+                    .bounds(left + 136, y, 66, 20).build());
+
+                addRenderableWidget(Button.builder(Component.literal("Група"), button -> applyGroup(playerName))
+                    .bounds(left + 206, y, 62, 20).build());
+
+                addRenderableWidget(Button.builder(Component.literal("ТП"), button -> teleport(playerName))
+                    .bounds(left + 272, y, 48, 20).build());
+            }
+
+            int pageY = listTop + rows * 23 + 2;
+            addRenderableWidget(Button.builder(Component.literal("Оновити"), button -> {
+                page = 0;
+                init();
+            }).bounds(left, pageY, 100, 20).build());
+
+            addRenderableWidget(Button.builder(Component.literal("Назад"), button -> {
+                page = Math.max(0, page - 1);
+                init();
+            }).bounds(left + 108, pageY, 96, 20).build());
+
+            addRenderableWidget(Button.builder(Component.literal("Далі"), button -> {
+                int maxPage = Math.max(0, (players.size() - 1) / rows);
+                page = Math.min(maxPage, page + 1);
+                init();
+            }).bounds(left + 212, pageY, 108, 20).build());
+        }
+
         addRenderableWidget(Button.builder(Component.literal("Закрити"), button -> onClose())
-            .bounds(left, top + 194, 220, 20).build());
+            .bounds(left, this.height - 28, 320, 20).build());
     }
 
-    private boolean hasPlayer() {
-        if (playerField.getValue().isBlank()) {
-            status = "Спочатку введи нік гравця.";
-            return false;
+    private int visibleRows(int top) {
+        return Math.max(1, Math.min(5, (this.height - (top + 174)) / 23));
+    }
+
+    private List<String> getOnlinePlayers() {
+        Minecraft client = Minecraft.getInstance();
+        if (client.getConnection() == null) return List.of();
+
+        List<String> names = new ArrayList<>();
+        for (PlayerInfo info : client.getConnection().getOnlinePlayers()) {
+            names.add(info.getProfile().name());
         }
-        return true;
+        names.sort(Comparator.comparing(String::toLowerCase));
+        return names;
     }
 
     private void send(String command, String successMessage) {
@@ -70,40 +123,39 @@ public final class EasyPrefixScreen extends Screen {
         status = successMessage;
     }
 
-    private void setPrefix() {
-        if (!hasPlayer()) return;
-        if (prefixField.getValue().isBlank()) {
-            status = "Введи текст префікса.";
+    private void applyPrefix(String playerName) {
+        String prefix = prefixField.getValue();
+        if (prefix.isBlank()) {
+            status = "Спочатку введи префікс у верхнє поле.";
             return;
         }
-        send("easyprefix prefix " + playerField.getValue().trim() + " " + prefixField.getValue(),
-            "Команду встановлення префікса надіслано серверу.");
+        send("easyprefix prefix " + playerName + " " + prefix,
+            "Команду встановлення префікса надіслано для " + playerName + ".");
     }
 
-    private void setGroup() {
-        if (!hasPlayer()) return;
-        if (groupField.getValue().isBlank() || groupField.getValue().contains(" ")) {
+    private void applyGroup(String playerName) {
+        String group = groupField.getValue().trim();
+        if (group.isBlank() || group.contains(" ")) {
             status = "Введи назву групи одним словом.";
             return;
         }
-        send("easyprefix group " + playerField.getValue().trim() + " " + groupField.getValue().trim(),
-            "Команду призначення групи надіслано серверу.");
+        send("easyprefix group " + playerName + " " + group,
+            "Команду призначення групи надіслано для " + playerName + ".");
     }
 
-    private void teleport() {
-        if (!hasPlayer()) return;
-        send("tp @s " + playerField.getValue().trim(),
-            "Стандартну команду /tp надіслано серверу.");
+    private void teleport(String playerName) {
+        send("tp @s " + playerName, "Команду телепортації надіслано для " + playerName + ".");
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int center = this.width / 2;
-        int left = center - 110;
-        int top = Math.max(34, this.height / 2 - 112);
-        graphics.centeredText(this.font, this.title, center, top - 14, 0xFFFFFFFF);
-        graphics.centeredText(this.font, Component.literal(status), center, top + 222, 0xFFE0E0E0);
+        int top = Math.max(12, this.height / 2 - 145);
+        graphics.centeredText(this.font, this.title, center, top + 5, 0xFFFFFFFF);
+        graphics.centeredText(this.font, Component.literal(status), center,
+            Math.min(this.height - 42, top + 154 + (showPlayers ? visibleRows(top) * 23 : 0)),
+            0xFFE0E0E0);
     }
 
     @Override

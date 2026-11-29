@@ -17,9 +17,10 @@ public final class EasyPrefix implements ModInitializer {
     @Override
     public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(PrefixStore::load);
+
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             String prefix = PrefixStore.getPrefix(handler.player.getUUID());
-            if (!prefix.isEmpty()) PrefixDisplay.apply(handler.player, prefix);
+            PrefixDisplay.apply(handler.player, prefix);
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
@@ -36,9 +37,11 @@ public final class EasyPrefix implements ModInitializer {
                         .then(Commands.argument("text", StringArgumentType.greedyString()).executes(ctx -> {
                             ServerPlayer target = findPlayer(ctx.getSource(), StringArgumentType.getString(ctx, "player"));
                             if (target == null) return 0;
+
                             String prefix = StringArgumentType.getString(ctx, "text");
                             PrefixStore.setPrefix(ctx.getSource().getServer(), target.getUUID(), prefix);
                             PrefixDisplay.apply(target, prefix);
+
                             ctx.getSource().sendSuccess(() -> Component.literal(
                                 "Prefix updated for " + target.getGameProfile().name()
                             ), true);
@@ -49,14 +52,15 @@ public final class EasyPrefix implements ModInitializer {
                         .then(Commands.argument("group", StringArgumentType.word()).executes(ctx -> {
                             ServerPlayer target = findPlayer(ctx.getSource(), StringArgumentType.getString(ctx, "player"));
                             if (target == null) return 0;
+
                             PrefixStore.setGroup(ctx.getSource().getServer(), target.getUUID(),
                                 StringArgumentType.getString(ctx, "group"));
+
                             ctx.getSource().sendSuccess(() -> Component.literal(
                                 "Group updated for " + target.getGameProfile().name()
                             ), true);
                             return 1;
                         }))))
-
             )
         );
     }
