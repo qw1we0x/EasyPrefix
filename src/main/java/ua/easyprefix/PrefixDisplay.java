@@ -10,7 +10,6 @@ import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.TeamColor;
 
-import java.util.Locale;
 import java.util.Optional;
 
 public final class PrefixDisplay {
@@ -67,21 +66,37 @@ public final class PrefixDisplay {
     }
 
     private static Optional<TeamColor> teamColorFromLastCode(String input) {
-        ChatFormatting lastColor = null;
+        TeamColor lastColor = null;
         for (int i = 0; i + 1 < input.length(); i++) {
             if (input.charAt(i) == '&') {
                 ChatFormatting formatting = ChatFormatting.getByCode(input.charAt(i + 1));
                 if (formatting != null) {
-                    if (formatting.isColor()) lastColor = formatting;
+                    TeamColor color = toTeamColor(formatting);
+                    if (color != null) lastColor = color;
                     else if (formatting == ChatFormatting.RESET) lastColor = null;
                 }
             }
         }
-        if (lastColor == null) return Optional.empty();
-        try {
-            return Optional.of(TeamColor.valueOf(lastColor.getName().toUpperCase(Locale.ROOT)));
-        } catch (IllegalArgumentException ignored) {
-            return Optional.empty();
-        }
+        return Optional.ofNullable(lastColor);
+    }
+
+    private static TeamColor toTeamColor(ChatFormatting formatting) {
+        if (formatting == ChatFormatting.BLACK) return TeamColor.BLACK;
+        if (formatting == ChatFormatting.DARK_BLUE) return TeamColor.DARK_BLUE;
+        if (formatting == ChatFormatting.DARK_GREEN) return TeamColor.DARK_GREEN;
+        if (formatting == ChatFormatting.DARK_AQUA) return TeamColor.DARK_AQUA;
+        if (formatting == ChatFormatting.DARK_RED) return TeamColor.DARK_RED;
+        if (formatting == ChatFormatting.DARK_PURPLE) return TeamColor.DARK_PURPLE;
+        if (formatting == ChatFormatting.GOLD) return TeamColor.GOLD;
+        if (formatting == ChatFormatting.GRAY) return TeamColor.GRAY;
+        if (formatting == ChatFormatting.DARK_GRAY) return TeamColor.DARK_GRAY;
+        if (formatting == ChatFormatting.BLUE) return TeamColor.BLUE;
+        if (formatting == ChatFormatting.GREEN) return TeamColor.GREEN;
+        if (formatting == ChatFormatting.AQUA) return TeamColor.AQUA;
+        if (formatting == ChatFormatting.RED) return TeamColor.RED;
+        if (formatting == ChatFormatting.LIGHT_PURPLE) return TeamColor.LIGHT_PURPLE;
+        if (formatting == ChatFormatting.YELLOW) return TeamColor.YELLOW;
+        if (formatting == ChatFormatting.WHITE) return TeamColor.WHITE;
+        return null;
     }
 }
