@@ -24,6 +24,7 @@ public final class EasyPrefixScreen extends Screen {
     @Override
     protected void init() {
         int center = this.width / 2;
+        int left = center - 110;
         int top = Math.max(34, this.height / 2 - 112);
 
         playerField = new EditBox(this.font, left, top + 24, 220, 20, Component.literal("Нік гравця"));
