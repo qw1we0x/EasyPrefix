@@ -92,8 +92,8 @@ public final class EasyPrefixScreen extends Screen {
 
     private void teleport() {
         if (!hasPlayer()) return;
-        send("easyprefix tp " + playerField.getValue().trim(),
-            "Команду телепортації надіслано серверу.");
+        send("tp @s " + playerField.getValue().trim(),
+            "Стандартну команду /tp надіслано серверу.");
     }
 
     @Override
