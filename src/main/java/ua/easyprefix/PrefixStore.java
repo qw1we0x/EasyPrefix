@@ -17,10 +17,13 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Persistent per-world prefix and group storage. */
 public final class PrefixStore {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final Logger LOGGER = LoggerFactory.getLogger("EasyPrefix");
     private static final Map<UUID, String> PREFIXES = new ConcurrentHashMap<>();
     private static final Map<UUID, String> GROUPS = new ConcurrentHashMap<>();
 
@@ -55,7 +58,7 @@ public final class PrefixStore {
                 }
             }
         } catch (Exception e) {
-            server.getLogger().error("Could not load EasyPrefix data from {}", path, e);
+            LOGGER.error("Could not load EasyPrefix data from {}", path, e);
         }
     }
 
