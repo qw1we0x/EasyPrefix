@@ -19,7 +19,7 @@ public final class EasyPrefixScreen extends Screen {
     private String groupDraft = "";
     private boolean showPlayers;
     private int page;
-    private String status = "Потрібні стандартні права адміністратора (OP).";
+    private String status = "Потрібен OP для керування.";
 
     public EasyPrefixScreen() {
         super(Component.literal("EasyPrefix — панель адміністратора"));
@@ -169,9 +169,10 @@ public final class EasyPrefixScreen extends Screen {
         int center = this.width / 2;
         int top = Math.max(12, this.height / 2 - 145);
         graphics.centeredText(this.font, this.title, center, top + 5, 0xFFFFFFFF);
-        graphics.centeredText(this.font, Component.literal(status), center,
-            Math.min(this.height - 42, top + 154 + (showPlayers ? visibleRows(top) * 23 : 0)),
-            0xFFE0E0E0);
+        Component statusText = Component.literal(status);
+        int statusWidth = this.font.width(statusText);
+        int statusX = Math.max(6, this.width - statusWidth - 8);
+        graphics.text(this.font, statusText, statusX, this.height - 14, 0xFFB8B8B8);
     }
 
     @Override
