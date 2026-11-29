@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.permissions.Permissions;
 
 public final class EasyPrefixClient implements ClientModInitializer {
     private static KeyMapping openMenu;
@@ -21,8 +22,9 @@ public final class EasyPrefixClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
-                if (client.player != null) {
-                    client.gui.setScreen(new EasyPrefixScreen());
+                if (client.player != null
+                    && client.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                    client.setScreen(new EasyPrefixScreen());
                 }
             }
         });

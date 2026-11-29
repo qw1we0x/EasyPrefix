@@ -9,10 +9,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 
-/**
- * Uses vanilla scoreboard teams so the prefix is synchronized to every client
- * and appears both above the player's head and in the TAB player list.
- */
 public final class PrefixDisplay {
     private PrefixDisplay() {}
 
@@ -22,9 +18,6 @@ public final class PrefixDisplay {
 
         Scoreboard scoreboard = server.getScoreboard();
         String playerName = player.getGameProfile().name();
-
-        // A player can only belong to one scoreboard team. EasyPrefix owns this
-        // membership while a prefix is active.
         scoreboard.removePlayerFromTeam(playerName);
 
         if (rawPrefix == null || rawPrefix.isEmpty()) return;
@@ -37,10 +30,11 @@ public final class PrefixDisplay {
         }
 
         team.setPlayerPrefix(parseLegacyColors(rawPrefix));
+        ChatFormatting nicknameColor = trailingColor(rawPrefix);
+        if (nicknameColor != null) team.setColor(nicknameColor);
         scoreboard.addPlayerToTeam(playerName, team);
     }
 
-    /** Converts &0-&f and &k-&o/&r into styled text; the codes are never shown. */
     static Component parseLegacyColors(String input) {
         MutableComponent result = Component.empty();
         Style style = Style.EMPTY;
@@ -65,8 +59,17 @@ public final class PrefixDisplay {
             segment.append(current);
         }
 
-        if (!segment.isEmpty()) {
-            result.append(Component.literal(segment.toString()).withStyle(style));
+        if (!segment.isEmpty()) result.append(Component.literal(segment.toString()).withStyle(style));
+        return result;
+    }
+
+    private static ChatFormatting trailingColor(String input) {
+        ChatFormatting result = null;
+        for (int i = 0; i + 1 < input.length(); i++) {
+            if (input.charAt(i) == '&') {
+                ChatFormatting formatting = ChatFormatting.getByCode(input.charAt(i + 1));
+                if (formatting != null && formatting.isColor()) result = formatting;
+            }
         }
         return result;
     }

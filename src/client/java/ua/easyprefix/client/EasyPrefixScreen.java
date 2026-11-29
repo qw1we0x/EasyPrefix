@@ -12,10 +12,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 
-/**
- * Admin panel with a separate online-player list. Each player row has its own
- * prefix, group and teleport actions; fields never overlap the action buttons.
- */
 public final class EasyPrefixScreen extends Screen {
     private EditBox prefixField;
     private EditBox groupField;
@@ -54,7 +50,7 @@ public final class EasyPrefixScreen extends Screen {
                 saveDrafts();
                 showPlayers = !showPlayers;
                 page = 0;
-                init();
+                rebuild();
             }).bounds(left, top + 82, 320, 20).build());
 
         if (showPlayers) {
@@ -87,14 +83,14 @@ public final class EasyPrefixScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Назад"), button -> {
                 saveDrafts();
                 page = Math.max(0, page - 1);
-                init();
+                rebuild();
             }).bounds(left + 108, pageY, 96, 20).build());
 
             addRenderableWidget(Button.builder(Component.literal("Далі"), button -> {
                 saveDrafts();
                 int maxPage = Math.max(0, (players.size() - 1) / rows);
                 page = Math.min(maxPage, page + 1);
-                init();
+                rebuild();
             }).bounds(left + 212, pageY, 108, 20).build());
         }
 
@@ -109,7 +105,7 @@ public final class EasyPrefixScreen extends Screen {
 
     private void rebuild() {
         saveDrafts();
-        page = 0;
+        clearWidgets();
         init();
     }
 
