@@ -16,10 +16,10 @@ repositories {
 }
 
 dependencies {
+    // Minecraft 26.3 is distributed with Mojang names; Loom must not apply mappings.
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 loom {
@@ -30,6 +30,10 @@ loom {
             sourceSet sourceSets.client
         }
     }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
 }
 
 java {
