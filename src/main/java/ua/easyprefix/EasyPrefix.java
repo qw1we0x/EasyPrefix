@@ -27,7 +27,7 @@ public final class EasyPrefix implements ModInitializer {
                 .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.literal("help").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
-                        "EasyPrefix: /easyprefix prefix <player> <text>, /easyprefix group <player> <name>, /easyprefix tp <player>"
+                        "EasyPrefix: /easyprefix prefix <player> <text>, /easyprefix group <player> <name>"
                     ), false);
                     return 1;
                 }))
