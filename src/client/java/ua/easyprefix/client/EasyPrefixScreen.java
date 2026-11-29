@@ -24,7 +24,6 @@ public final class EasyPrefixScreen extends Screen {
     @Override
     protected void init() {
         int center = this.width / 2;
-        int left = center - 110;
         int top = Math.max(34, this.height / 2 - 112);
 
         playerField = new EditBox(this.font, left, top + 24, 220, 20, Component.literal("Нік гравця"));
@@ -103,9 +102,6 @@ public final class EasyPrefixScreen extends Screen {
         int left = center - 110;
         int top = Math.max(34, this.height / 2 - 112);
         graphics.drawCenteredString(this.font, this.title, center, top - 14, 0xFFFFFF);
-        graphics.drawString(this.font, Component.literal("Гравець"), left, top + 10, 0xCFCFCF);
-        graphics.drawString(this.font, Component.literal("Префікс"), left, top + 54, 0xCFCFCF);
-        graphics.drawString(this.font, Component.literal("Група"), left, top + 98, 0xCFCFCF);
         graphics.drawCenteredString(this.font, Component.literal(status), center, top + 222, 0xE0E0E0);
     }
 
