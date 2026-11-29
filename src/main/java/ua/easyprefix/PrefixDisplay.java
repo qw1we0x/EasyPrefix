@@ -1,10 +1,19 @@
 package ua.easyprefix;
-import net.minecraft.server.level.ServerPlayer;
+
 import net.minecraft.network.chat.Component;
-/** Initial nameplate display integration; TAB/team formatting is not implemented yet. */
+import net.minecraft.server.level.ServerPlayer;
+
+/** Applies the current prefix to a player's visible nameplate. */
 public final class PrefixDisplay {
- private PrefixDisplay(){}
- public static void apply(ServerPlayer player,String prefix){
-  player.setCustomName(Component.literal(prefix+player.getGameProfile().name())); player.setCustomNameVisible(true);
- }
+    private PrefixDisplay() {}
+
+    public static void apply(ServerPlayer player, String prefix) {
+        if (prefix == null || prefix.isEmpty()) {
+            player.setCustomName(null);
+            player.setCustomNameVisible(false);
+            return;
+        }
+        player.setCustomName(Component.literal(prefix + player.getGameProfile().name()));
+        player.setCustomNameVisible(true);
+    }
 }
