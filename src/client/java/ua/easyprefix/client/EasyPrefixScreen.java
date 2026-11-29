@@ -86,13 +86,17 @@ public final class EasyPrefixScreen extends Screen {
                 rebuild();
             }).bounds(left + 108, pageY, 96, 20).build());
 
-            addRenderableWidget(Button.builder(Component.literal("Далі"), button -> {
+            addRenderableWidget(Button.builder(Component.literal("Наст. сторінка"), button -> {
                 saveDrafts();
                 int maxPage = Math.max(0, (players.size() - 1) / rows);
                 page = Math.min(maxPage, page + 1);
                 rebuild();
             }).bounds(left + 212, pageY, 108, 20).build());
         }
+
+        addRenderableWidget(Button.builder(Component.literal("Далі → Групи"), button ->
+            Minecraft.getInstance().gui.setScreen(new GroupsScreen(this)))
+            .bounds(left, this.height - 52, 320, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Закрити"), button -> onClose())
             .bounds(left, this.height - 28, 320, 20).build());
