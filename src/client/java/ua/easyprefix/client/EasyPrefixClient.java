@@ -19,11 +19,11 @@ public final class EasyPrefixClient implements ClientModInitializer {
             KeyMapping.Category.MISC
         ));
 
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        ClientTickEvents.END_CLIENT_TICK.register(minecraft -> {
             while (openMenu.consumeClick()) {
-                if (client.player != null
-                    && client.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-                    client.gui.setScreen(new EasyPrefixScreen());
+                if (minecraft.player != null
+                    && minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                    minecraft.gui.setScreen(new EasyPrefixScreen());
                 }
             }
         });
