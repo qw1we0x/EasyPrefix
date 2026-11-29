@@ -10,6 +10,8 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
+import java.util.Set;
 
 public final class EasyPrefix implements ModInitializer {
     public static final String MOD_ID = "easyprefix";
@@ -24,7 +26,7 @@ public final class EasyPrefix implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("easyprefix")
-                .requires(source -> source.hasPermission(2))
+                .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
                 .then(Commands.literal("help").executes(ctx -> {
                     ctx.getSource().sendSuccess(() -> Component.literal(
                         "EasyPrefix: /easyprefix prefix <player> <text>, /easyprefix group <player> <name>, /easyprefix tp <player>"
@@ -60,8 +62,13 @@ public final class EasyPrefix implements ModInitializer {
                     .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
                         ServerPlayer target = findPlayer(ctx.getSource(), StringArgumentType.getString(ctx, "player"));
                         if (target == null || !(ctx.getSource().getEntity() instanceof ServerPlayer actor)) return 0;
-                        actor.teleportTo((ServerLevel) target.level(), target.getX(), target.getY(), target.getZ(),
-                            target.getYRot(), target.getXRot());
+                        boolean moved = actor.teleportTo((ServerLevel) target.level(), target.getX(), target.getY(), target.getZ(),
+                            Set.of(), target.getYRot(), target.getXRot(), true);
+                        if (!moved) {
+                            ctx.getSource().sendFailure(Component.literal("Teleportation failed."));
+                            return 0;
+                        }
+                        ctx.getSource().sendSuccess(() -> Component.literal("Teleported to " + target.getGameProfile().name()), false);
                         return 1;
                     })))
             )
