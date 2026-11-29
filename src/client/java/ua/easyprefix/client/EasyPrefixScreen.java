@@ -1,7 +1,7 @@
 package ua.easyprefix.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -97,13 +97,13 @@ public final class EasyPrefixScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        super.render(graphics, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
         int center = this.width / 2;
         int left = center - 110;
         int top = Math.max(34, this.height / 2 - 112);
-        graphics.drawCenteredString(this.font, this.title, center, top - 14, 0xFFFFFF);
-        graphics.drawCenteredString(this.font, Component.literal(status), center, top + 222, 0xE0E0E0);
+        graphics.centeredText(this.font, this.title, center, top - 14, 0xFFFFFFFF);
+        graphics.centeredText(this.font, Component.literal(status), center, top + 222, 0xFFE0E0E0);
     }
 
     @Override
