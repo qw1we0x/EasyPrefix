@@ -8,6 +8,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.TeamColor;
+
+import java.util.Locale;
+import java.util.Optional;
 
 public final class PrefixDisplay {
     private PrefixDisplay() {}
@@ -30,8 +34,7 @@ public final class PrefixDisplay {
         }
 
         team.setPlayerPrefix(parseLegacyColors(rawPrefix));
-        ChatFormatting nicknameColor = trailingColor(rawPrefix);
-        if (nicknameColor != null) team.setColor(nicknameColor);
+        team.setColor(teamColorFromLastCode(rawPrefix));
         scoreboard.addPlayerToTeam(playerName, team);
     }
 
@@ -63,14 +66,22 @@ public final class PrefixDisplay {
         return result;
     }
 
-    private static ChatFormatting trailingColor(String input) {
-        ChatFormatting result = null;
+    private static Optional<TeamColor> teamColorFromLastCode(String input) {
+        ChatFormatting lastColor = null;
         for (int i = 0; i + 1 < input.length(); i++) {
             if (input.charAt(i) == '&') {
                 ChatFormatting formatting = ChatFormatting.getByCode(input.charAt(i + 1));
-                if (formatting != null && formatting.isColor()) result = formatting;
+                if (formatting != null) {
+                    if (formatting.isColor()) lastColor = formatting;
+                    else if (formatting == ChatFormatting.RESET) lastColor = null;
+                }
             }
         }
-        return result;
+        if (lastColor == null) return Optional.empty();
+        try {
+            return Optional.of(TeamColor.valueOf(lastColor.getName().toUpperCase(Locale.ROOT)));
+        } catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
     }
 }
