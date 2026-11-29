@@ -1,0 +1,7 @@
+{
+ "schemaVersion":1,"id":"easyprefix","version":"${version}","name":"EasyPrefix",
+ "description":"Player prefixes, groups and administrator teleport tools.",
+ "authors":["EasyPrefix Team"],"environment":"*",
+ "entrypoints":{"main":["ua.easyprefix.EasyPrefix"],"client":["ua.easyprefix.client.EasyPrefixClient"]},
+ "depends":{"fabricloader":">=0.19.0","minecraft":"26.3","java":">=25","fabric-api":"*"}
+}
