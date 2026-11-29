@@ -68,40 +68,40 @@ public final class GroupsScreen extends Screen {
     @Override protected void init() {
         int left=width/2-160, top=Math.max(12,height/2-145);
         if(selectedGroup==null) {
-            nameField=new EditBox(font,left,top+24,320,20,Component.literal("Назва групи"));
+            nameField=new EditBox(font,left,top+46,320,20,Component.literal("Назва групи"));
             nameField.setMaxLength(32); nameField.setHint(Component.literal("Назва групи")); addRenderableWidget(nameField);
-            prefixField=new EditBox(font,left,top+52,320,20,Component.literal("Префікс групи"));
+            prefixField=new EditBox(font,left,top+74,320,20,Component.literal("Префікс групи"));
             prefixField.setMaxLength(64); prefixField.setHint(Component.literal("Префікс: &7[Модератор] &6")); addRenderableWidget(prefixField);
-            addRenderableWidget(Button.builder(Component.literal("Створити групу"),b->createGroup()).bounds(left,top+80,154,20).build());
-            addRenderableWidget(Button.builder(Component.literal("Оновити список"),b->requestGroups()).bounds(left+162,top+80,158,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Створити групу"),b->createGroup()).bounds(left,top+102,154,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Оновити список"),b->requestGroups()).bounds(left+162,top+102,158,20).build());
             int rows=Math.min(6,Math.max(1,(height-top-160)/24));
             int start=groupPage*rows,end=Math.min(groups.size(),start+rows);
             for(int i=start;i<end;i++){
-                GroupEntry group=groups.get(i); int y=top+110+(i-start)*24;
+                GroupEntry group=groups.get(i); int y=top+132+(i-start)*24;
                 String label=group.name()+"  |  "+(group.prefix().isBlank()?"(без префікса)":group.prefix());
                 addRenderableWidget(Button.builder(Component.literal(label),b->openGroup(group)).bounds(left,y,320,21).build());
             }
-            int py=top+110+rows*24;
+            int py=top+132+rows*24;
             addRenderableWidget(Button.builder(Component.literal("←"),b->{groupPage=Math.max(0,groupPage-1);rebuild();}).bounds(left,py,60,20).build());
             addRenderableWidget(Button.builder(Component.literal("→"),b->{groupPage=Math.min(Math.max(0,(groups.size()-1)/rows),groupPage+1);rebuild();}).bounds(left+68,py,60,20).build());
         } else {
-            nameField=new EditBox(font,left,top+24,320,20,Component.literal("Назва групи"));
+            nameField=new EditBox(font,left,top+46,320,20,Component.literal("Назва групи"));
             nameField.setMaxLength(32); nameField.setValue(selectedGroup); addRenderableWidget(nameField);
-            prefixField=new EditBox(font,left,top+52,320,20,Component.literal("Префікс групи"));
+            prefixField=new EditBox(font,left,top+74,320,20,Component.literal("Префікс групи"));
             prefixField.setMaxLength(64); prefixField.setValue(selectedPrefix); addRenderableWidget(prefixField);
-            addRenderableWidget(Button.builder(Component.literal("Зберегти зміни"),b->saveGroup()).bounds(left,top+80,154,20).build());
-            addRenderableWidget(Button.builder(Component.literal("Видалити групу"),b->deleteGroup()).bounds(left+162,top+80,158,20).build());
-            playerField=new EditBox(font,left,top+110,220,20,Component.literal("Нік гравця"));
+            addRenderableWidget(Button.builder(Component.literal("Зберегти зміни"),b->saveGroup()).bounds(left,top+102,154,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Видалити групу"),b->deleteGroup()).bounds(left+162,top+102,158,20).build());
+            playerField=new EditBox(font,left,top+132,220,20,Component.literal("Нік гравця"));
             playerField.setMaxLength(16); playerField.setHint(Component.literal("Нік для додавання")); addRenderableWidget(playerField);
-            addRenderableWidget(Button.builder(Component.literal("Додати"),b->addPlayer()).bounds(left+226,top+110,94,20).build());
+            addRenderableWidget(Button.builder(Component.literal("Додати"),b->addPlayer()).bounds(left+226,top+132,94,20).build());
             int rows=Math.min(5,Math.max(1,(height-top-205)/23));
             int start=memberPage*rows,end=Math.min(members.size(),start+rows);
             for(int i=start;i<end;i++){
-                String member=members.get(i); int y=top+140+(i-start)*23;
+                String member=members.get(i); int y=top+162+(i-start)*23;
                 addRenderableWidget(Button.builder(Component.literal(member),b->{}).bounds(left,y,220,20).build());
                 addRenderableWidget(Button.builder(Component.literal("Видалити"),b->removePlayer(member)).bounds(left+226,y,94,20).build());
             }
-            int py=top+140+rows*23;
+            int py=top+162+rows*23;
             addRenderableWidget(Button.builder(Component.literal("←"),b->{memberPage=Math.max(0,memberPage-1);rebuild();}).bounds(left,py,60,20).build());
             addRenderableWidget(Button.builder(Component.literal("→"),b->{memberPage=Math.min(Math.max(0,(members.size()-1)/rows),memberPage+1);rebuild();}).bounds(left+68,py,60,20).build());
             addRenderableWidget(Button.builder(Component.literal("Назад до груп"),b->{selectedGroup=null;requestGroups();rebuild();}).bounds(left+140,py,180,20).build());
@@ -147,7 +147,7 @@ public final class GroupsScreen extends Screen {
         super.extractRenderState(graphics,mouseX,mouseY,partialTick);
         int center=width/2,top=Math.max(12,height/2-145);
         graphics.centeredText(font,Component.literal(selectedGroup==null?"Групи":"Група: "+selectedGroup),center,top+5,0xFFFFFFFF);
-        graphics.centeredText(font,Component.literal(status),center,Math.min(height-42,top+155),0xFFE0E0E0);
+        graphics.centeredText(font,Component.literal(status),center,Math.min(height-42,top+22),0xFFE0E0E0);
     }
     @Override public void onClose() { active=null; Minecraft.getInstance().gui.setScreen(parent); }
     @Override public boolean isPauseScreen() { return false; }
