@@ -1,7 +1,7 @@
 {
  "schemaVersion":1,"id":"easyprefix","version":"${version}","name":"EasyPrefix",
- "description":"Player prefixes, groups and administrator teleport tools.",
- "authors":["EasyPrefix Team"],"environment":"*",
+ "description":"Player prefixes, groups and administrator teleport tools. Mod Create By qw1we0x.",
+ "authors":["qw1we0x"],"environment":"*",
  "entrypoints":{"main":["ua.easyprefix.EasyPrefix"],"client":["ua.easyprefix.client.EasyPrefixClient"]},
  "depends":{"fabricloader":">=0.20.1","minecraft":"26.3","java":">=25","fabric-api":"*"}
 }
