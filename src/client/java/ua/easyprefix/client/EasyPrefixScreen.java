@@ -155,7 +155,7 @@ public final class EasyPrefixScreen extends Screen {
             status = "Введи назву групи одним словом.";
             return;
         }
-        send("easyprefix group " + playerName + " " + group,
+        send("easyprefix groupadd " + playerName + " " + group,
             "Команду призначення групи надіслано для " + playerName + ".");
     }
 
