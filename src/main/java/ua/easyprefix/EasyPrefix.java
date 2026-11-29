@@ -8,10 +8,8 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.Permissions;
-import java.util.Set;
 
 public final class EasyPrefix implements ModInitializer {
     public static final String MOD_ID = "easyprefix";
@@ -58,19 +56,7 @@ public final class EasyPrefix implements ModInitializer {
                             ), true);
                             return 1;
                         }))))
-                .then(Commands.literal("tp")
-                    .then(Commands.argument("player", StringArgumentType.word()).executes(ctx -> {
-                        ServerPlayer target = findPlayer(ctx.getSource(), StringArgumentType.getString(ctx, "player"));
-                        if (target == null || !(ctx.getSource().getEntity() instanceof ServerPlayer actor)) return 0;
-                        boolean moved = actor.teleportTo((ServerLevel) target.level(), target.getX(), target.getY(), target.getZ(),
-                            Set.of(), target.getYRot(), target.getXRot(), true);
-                        if (!moved) {
-                            ctx.getSource().sendFailure(Component.literal("Teleportation failed."));
-                            return 0;
-                        }
-                        ctx.getSource().sendSuccess(() -> Component.literal("Teleported to " + target.getGameProfile().name()), false);
-                        return 1;
-                    })))
+
             )
         );
     }
