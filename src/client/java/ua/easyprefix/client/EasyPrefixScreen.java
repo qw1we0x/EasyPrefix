@@ -19,6 +19,8 @@ import net.minecraft.network.chat.Component;
 public final class EasyPrefixScreen extends Screen {
     private EditBox prefixField;
     private EditBox groupField;
+    private String prefixDraft = "";
+    private String groupDraft = "";
     private boolean showPlayers;
     private int page;
     private String status = "Потрібні стандартні права адміністратора (OP).";
@@ -36,17 +38,20 @@ public final class EasyPrefixScreen extends Screen {
         prefixField = new EditBox(this.font, left, top + 24, 320, 20, Component.literal("Префікс"));
         prefixField.setMaxLength(64);
         prefixField.setHint(Component.literal("Префікс: &7[Модератор] &6"));
+        prefixField.setValue(prefixDraft);
         addRenderableWidget(prefixField);
 
         groupField = new EditBox(this.font, left, top + 52, 320, 20, Component.literal("Група"));
         groupField.setMaxLength(32);
         groupField.setHint(Component.literal("Назва групи, наприклад moderator"));
+        groupField.setValue(groupDraft);
         addRenderableWidget(groupField);
 
         List<String> players = getOnlinePlayers();
         addRenderableWidget(Button.builder(
             Component.literal(showPlayers ? "Сховати список гравців" : "Показати гравців (" + players.size() + ")"),
             button -> {
+                saveDrafts();
                 showPlayers = !showPlayers;
                 page = 0;
                 init();
@@ -76,17 +81,17 @@ public final class EasyPrefixScreen extends Screen {
             }
 
             int pageY = listTop + rows * 23 + 2;
-            addRenderableWidget(Button.builder(Component.literal("Оновити"), button -> {
-                page = 0;
-                init();
-            }).bounds(left, pageY, 100, 20).build());
+            addRenderableWidget(Button.builder(Component.literal("Оновити"), button -> rebuild())
+                .bounds(left, pageY, 100, 20).build());
 
             addRenderableWidget(Button.builder(Component.literal("Назад"), button -> {
+                saveDrafts();
                 page = Math.max(0, page - 1);
                 init();
             }).bounds(left + 108, pageY, 96, 20).build());
 
             addRenderableWidget(Button.builder(Component.literal("Далі"), button -> {
+                saveDrafts();
                 int maxPage = Math.max(0, (players.size() - 1) / rows);
                 page = Math.min(maxPage, page + 1);
                 init();
@@ -95,6 +100,17 @@ public final class EasyPrefixScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Закрити"), button -> onClose())
             .bounds(left, this.height - 28, 320, 20).build());
+    }
+
+    private void saveDrafts() {
+        if (prefixField != null) prefixDraft = prefixField.getValue();
+        if (groupField != null) groupDraft = groupField.getValue();
+    }
+
+    private void rebuild() {
+        saveDrafts();
+        page = 0;
+        init();
     }
 
     private int visibleRows(int top) {
