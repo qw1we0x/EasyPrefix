@@ -24,12 +24,10 @@ public class AdminPanelClient implements ClientModInitializer {
 			while (openKey.consumeClick()) {
 				if (mc.player == null || mc.getConnection() == null) continue;
 
-				// Сервер надсилає клієнту відфільтроване дерево команд відповідно до прав.
-				boolean hasAdminCommands = mc.getConnection().getCommands().getRoot().getChild("kick") != null
-						&& mc.getConnection().getCommands().getRoot().getChild("ban") != null;
-				if (!hasAdminCommands) {
-					mc.player.sendSystemMessage(Component.literal(
-							"§cАдмін-панель доступна лише операторам із відповідними правами."));
+				// /gamemode доступна звичайним операторам; дерево команд фільтрує сервер.
+				boolean hasOperatorCommands = mc.getConnection().getCommands().getRoot().getChild("gamemode") != null;
+				if (!hasOperatorCommands) {
+					mc.player.sendSystemMessage(Component.literal("§cНемає прав"));
 					continue;
 				}
 				mc.setScreenAndShow(new AdminScreen());
