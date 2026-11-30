@@ -60,9 +60,7 @@ public class AdminScreen extends Screen {
 		int bx = left + 178, bw = (W - 190 - 6) / 2, by = top + 100;
 		addAction("Кік", bx, by, bw, () -> run("kick " + selected + reasonSuffix()));
 		addAction("Бан", bx + bw + 6, by, bw, () -> run("ban " + selected + reasonSuffix()));
-		addAction("Блискавка", bx, by + 26, bw,
-				() -> run("execute at " + selected + " run summon minecraft:lightning_bolt"));
-		addAction("ТП до нього", bx + bw + 6, by + 26, bw, () -> run("tp " + selected));
+		addAction("ТП до нього", bx, by + 26, W - 190, () -> run("tp " + selected));
 		addAction("Закрити", bx, by + 52, W - 190, this::onClose);
 
 		refreshList();
