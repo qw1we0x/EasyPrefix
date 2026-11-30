@@ -64,7 +64,8 @@ public class AdminScreen extends Screen {
 		addAction("Виживання", bx + bw + gap, by + 26, bw, () -> run("gamemode survival"));
 		addAction("Спостерігач", bx, by + 52, bw, () -> run("gamemode spectator"));
 		addAction("Vanish (/v)", bx + bw + gap, by + 52, bw, () -> run("v"));
-		addAction("Закрити", bx, by + 78, W - 190, this::onClose);
+		addAction("Креатив", bx, by + 78, bw, () -> run("gamemode creative"));
+		addAction("Закрити", bx, by + 104, W - 190, this::onClose);
 
 		refreshList();
 	}
