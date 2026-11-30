@@ -28,6 +28,7 @@ public class AdminScreen extends Screen {
 
 	private EditBox search;
 	private EditBox reason;
+	private EditBox muteDuration;
 	private String selected;
 	private final List<Button> rows = new ArrayList<>();
 	private final List<Button> targetActions = new ArrayList<>();
@@ -57,14 +58,19 @@ public class AdminScreen extends Screen {
 		reason.setMaxLength(100);
 		addRenderableWidget(reason);
 
+		muteDuration = new EditBox(this.font, left + 178, top + 64, W - 190, 18, Component.literal("Тривалість мута"));
+		muteDuration.setHint(Component.literal("Час мута: 1m / 10m / 1h / 1d"));
+		muteDuration.setMaxLength(8);
+		addRenderableWidget(muteDuration);
+
 		int bx = left + 178, gap = 6, bw = (W - 190 - gap) / 2, by = top + 100;
 		addTargetAction("Кік", bx, by, bw, "kick");
 		addTargetAction("Бан", bx + bw + gap, by, bw, "ban");
-		addTargetAction("Мут", bx, by + 26, bw, "mute");
-		addAction("Виживання", bx + bw + gap, by + 26, bw, () -> run("gamemode survival"));
-		addAction("Спостерігач", bx, by + 52, bw, () -> run("gamemode spectator"));
+		addMuteAction(bx, by + 26, bw);
+		addTargetAction("Виживання", bx + bw + gap, by + 26, bw, "gamemode survival");
+		addTargetAction("Спостерігач", bx, by + 52, bw, "gamemode spectator");
 		addAction("Vanish (/v)", bx + bw + gap, by + 52, bw, () -> run("v"));
-		addAction("Креатив", bx, by + 78, bw, () -> run("gamemode creative"));
+		addTargetAction("Креатив", bx, by + 78, bw, "gamemode creative");
 		addAction("Закрити", bx, by + 104, W - 190, this::onClose);
 
 		refreshList();
@@ -79,7 +85,7 @@ public class AdminScreen extends Screen {
 		addRenderableWidget(button);
 	}
 
-	private void addAction(String label, int x, int y, int w, Runnable action) {
+	private void addMuteAction(int x, int y, int w) {\n\t\tButton button = Button.builder(Component.literal("Мут"), btn -> {\n\t\t\tif (selected == null) return;\n\t\t\tString duration = muteDuration.getValue().trim();\n\t\t\tif (!duration.matches("(?i)\\\\d+[smhd]")) {\n\t\t\t\tMinecraft.getInstance().player.sendSystemMessage(Component.literal("§cВкажи час: 1m, 10m, 1h або 1d"));\n\t\t\t\treturn;\n\t\t\t}\n\t\t\t// Синтаксис EssentialsX: /mute <гравець> [час] [причина].\n\t\t\trun("mute " + selected + " " + duration + reasonSuffix());\n\t\t}).bounds(x, y, w, 20).build();\n\t\tbutton.active = false;\n\t\ttargetActions.add(button);\n\t\taddRenderableWidget(button);\n\t}\n\n\tprivate void addAction(String label, int x, int y, int w, Runnable action) {
 		addRenderableWidget(Button.builder(Component.literal(label), btn -> action.run())
 				.bounds(x, y, w, 20).build());
 	}
