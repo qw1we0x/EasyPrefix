@@ -24,7 +24,7 @@ public class AdminScreen extends Screen {
 	private static final int C_MUTED = 0xFF8794A6;
 
 	private static final int W = 360, H = 230;
-	private static final int ROWS_TOP = 64, ROW_HEIGHT = 22, VISIBLE_ROWS = 7;
+	private static final int ROWS_TOP = 64, ROW_HEIGHT = 22, VISIBLE_ROWS = 6;
 
 	private EditBox search;
 	private EditBox reason;
