@@ -34,6 +34,7 @@ public class AdminScreen extends Screen {
 	private final List<Button> targetActions = new ArrayList<>();
 	private int left, top;
 	private int scrollOffset;
+	private List<String> lastOnlineNames = List.of();
 
 	public AdminScreen() {
 		super(Component.literal("Admin Panel"));
@@ -71,6 +72,7 @@ public class AdminScreen extends Screen {
 		addTargetAction("Спостерігач", bx, by + 52, bw, "gamemode spectator");
 		addAction("Vanish (/v)", bx + bw + gap, by + 52, bw, () -> run("v"));
 		addTargetAction("Креатив", bx, by + 78, bw, "gamemode creative");
+		addTargetAction("Телепорт", bx + bw + gap, by + 78, bw, "tp");
 		addAction("Закрити", bx, by + 104, W - 190, this::onClose);
 
 		refreshList();
@@ -128,7 +130,12 @@ public class AdminScreen extends Screen {
 	}
 
 	private void runTarget(String command) {
-		if (selected != null) run(command);
+		if (selected == null) return;
+		if (command.equals("tp")) {
+			run("tp " + selected);
+		} else {
+			run(command);
+		}
 	}
 
 	private void run(String command) {
@@ -153,6 +160,7 @@ public class AdminScreen extends Screen {
 	}
 
 	private void refreshList() {
+		lastOnlineNames = List.copyOf(onlineNames());
 		for (Button button : rows) removeWidget(button);
 		rows.clear();
 
@@ -174,6 +182,16 @@ public class AdminScreen extends Screen {
 		}
 
 		for (Button button : targetActions) button.active = selected != null;
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		List<String> currentNames = onlineNames();
+		if (!currentNames.equals(lastOnlineNames)) {
+			if (selected != null && !currentNames.contains(selected)) selected = null;
+			refreshList();
+		}
 	}
 
 	@Override
@@ -212,7 +230,7 @@ public class AdminScreen extends Screen {
 		String onlineLabel = "Онлайн: " + online;
 		g.text(this.font, onlineLabel, left + W - this.font.width(onlineLabel) - 12, top + 10, C_MUTED, true);
 		g.text(this.font, selected == null ? "Гравець не вибраний" : "Вибрано: " + selected,
-				left + 178, top + 72, selected == null ? C_MUTED : C_ACCENT, true);
+				left + 178, top + 86, selected == null ? C_MUTED : C_ACCENT, true);
 		if (online == 0) {
 			g.text(this.font, "Нікого не знайдено", left + 14, top + 68, C_MUTED, true);
 		} else if (online > VISIBLE_ROWS) {
