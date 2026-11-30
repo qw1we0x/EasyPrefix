@@ -3,7 +3,7 @@
   "id": "adminpanel",
   "version": "${version}",
   "name": "Admin Panel",
-  "description": "Адмін-панель на Right Shift: кік, бан та телепортація. Доступ для операторів (OP).",
+  "description": "Адмін-панель на Right Shift: kick, ban, mute, gamemode та vanish-команди.",
   "authors": ["qw1we0x"],
   "license": "CC0-1.0",
   "icon": "assets/adminpanel/icon.png",
