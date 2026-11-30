@@ -13,7 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Адмін-меню: пошук онлайн-гравців і адміністративні команди. */
+/** Адмін-меню: пошук онлайн-гравців і надсилання команд серверу. */
 public class AdminScreen extends Screen {
 	private static final int C_BG = 0xFF0B0F14;
 	private static final int C_PANEL = 0xFF151B23;
@@ -30,7 +30,7 @@ public class AdminScreen extends Screen {
 	private EditBox reason;
 	private String selected;
 	private final List<Button> rows = new ArrayList<>();
-	private final List<Button> actions = new ArrayList<>();
+	private final List<Button> targetActions = new ArrayList<>();
 	private int left, top;
 	private int scrollOffset;
 
@@ -57,21 +57,30 @@ public class AdminScreen extends Screen {
 		reason.setMaxLength(100);
 		addRenderableWidget(reason);
 
-		int bx = left + 178, bw = (W - 190 - 6) / 2, by = top + 100;
-		addAction("Кік", bx, by, bw, () -> run("kick " + selected + reasonSuffix()));
-		addAction("Бан", bx + bw + 6, by, bw, () -> run("ban " + selected + reasonSuffix()));
-		addAction("ТП до нього", bx, by + 26, W - 190, () -> run("tp " + selected));
-		addAction("Закрити", bx, by + 52, W - 190, this::onClose);
+		int bx = left + 178, gap = 6, bw = (W - 190 - gap) / 2, by = top + 100;
+		addTargetAction("Кік", bx, by, bw, "kick");
+		addTargetAction("Бан", bx + bw + gap, by, bw, "ban");
+		addTargetAction("Мут", bx, by + 26, bw, "mute");
+		addAction("Виживання", bx + bw + gap, by + 26, bw, () -> run("gamemode survival"));
+		addAction("Спостерігач", bx, by + 52, bw, () -> run("gamemode spectator"));
+		addAction("Vanish (/v)", bx + bw + gap, by + 52, bw, () -> run("v"));
+		addAction("Закрити", bx, by + 78, W - 190, this::onClose);
 
 		refreshList();
 	}
 
-	private void addAction(String label, int x, int y, int w, Runnable action) {
-		Button button = Button.builder(Component.literal(label), btn -> action.run())
+	private void addTargetAction(String label, int x, int y, int w, String command) {
+		Button button = Button.builder(Component.literal(label), btn ->
+				runTarget(command + " " + selected + reasonSuffix()))
 				.bounds(x, y, w, 20).build();
 		button.active = false;
-		actions.add(button);
+		targetActions.add(button);
 		addRenderableWidget(button);
+	}
+
+	private void addAction(String label, int x, int y, int w, Runnable action) {
+		addRenderableWidget(Button.builder(Component.literal(label), btn -> action.run())
+				.bounds(x, y, w, 20).build());
 	}
 
 	private String reasonSuffix() {
@@ -79,10 +88,15 @@ public class AdminScreen extends Screen {
 		return value.isEmpty() ? "" : " " + value;
 	}
 
+	private void runTarget(String command) {
+		if (selected != null) run(command);
+	}
+
 	private void run(String command) {
-		if (selected == null || Minecraft.getInstance().getConnection() == null) return;
-		// Команди надсилаються серверу; ванільні команди самі перевіряють рівень прав.
-		Minecraft.getInstance().getConnection().sendCommand(command);
+		var connection = Minecraft.getInstance().getConnection();
+		if (connection == null) return;
+		// Команду надсилаємо серверу; остаточну перевірку виконує сервер.
+		connection.sendCommand(command);
 	}
 
 	private List<String> onlineNames() {
@@ -120,8 +134,7 @@ public class AdminScreen extends Screen {
 			addRenderableWidget(button);
 		}
 
-		boolean hasSelection = selected != null;
-		for (int i = 0; i < actions.size() - 1; i++) actions.get(i).active = hasSelection;
+		for (Button button : targetActions) button.active = selected != null;
 	}
 
 	@Override
@@ -164,8 +177,7 @@ public class AdminScreen extends Screen {
 		if (online == 0) {
 			g.text(this.font, "Нікого не знайдено", left + 14, top + 68, C_MUTED, true);
 		} else if (online > VISIBLE_ROWS) {
-			String scrollHint = "↑↓ Прокрутка";
-			g.text(this.font, scrollHint, left + 14, top + H - 17, C_MUTED, true);
+			g.text(this.font, "↑↓ Прокрутка", left + 14, top + H - 17, C_MUTED, true);
 		}
 	}
 
