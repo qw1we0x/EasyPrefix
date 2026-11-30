@@ -145,22 +145,24 @@ public class AdminScreen extends Screen {
 		connection.sendCommand(command);
 	}
 
-	private List<String> onlineNames() {
+	private List<String> allOnlineNames() {
 		var connection = Minecraft.getInstance().getConnection();
 		List<String> names = new ArrayList<>();
 		if (connection == null) return names;
-
-		String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
-		for (PlayerInfo info : connection.getOnlinePlayers()) {
-			String name = info.getProfile().name();
-			if (query.isEmpty() || name.toLowerCase(Locale.ROOT).contains(query)) names.add(name);
-		}
+		for (PlayerInfo info : connection.getOnlinePlayers()) names.add(info.getProfile().name());
 		names.sort(Comparator.comparing(name -> name.toLowerCase(Locale.ROOT)));
 		return names;
 	}
 
+	private List<String> onlineNames() {
+		String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+		List<String> names = allOnlineNames();
+		if (query.isEmpty()) return names;
+		return names.stream().filter(name -> name.toLowerCase(Locale.ROOT).contains(query)).toList();
+	}
+
 	private void refreshList() {
-		lastOnlineNames = List.copyOf(onlineNames());
+		lastOnlineNames = List.copyOf(allOnlineNames());
 		for (Button button : rows) removeWidget(button);
 		rows.clear();
 
@@ -187,7 +189,7 @@ public class AdminScreen extends Screen {
 	@Override
 	public void tick() {
 		super.tick();
-		List<String> currentNames = onlineNames();
+		List<String> currentNames = allOnlineNames();
 		if (!currentNames.equals(lastOnlineNames)) {
 			if (selected != null && !currentNames.contains(selected)) selected = null;
 			refreshList();
