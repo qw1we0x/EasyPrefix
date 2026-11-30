@@ -13,7 +13,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
-/** Адмін-меню: пошук гравців, вибір, команди. Стиль: графіт / сіро-блакитний / чорний. */
+/** Адмін-меню: пошук онлайн-гравців і адміністративні команди. */
 public class AdminScreen extends Screen {
 	private static final int C_BG = 0xFF0B0F14;
 	private static final int C_PANEL = 0xFF151B23;
@@ -23,14 +23,16 @@ public class AdminScreen extends Screen {
 	private static final int C_TEXT = 0xFFE4EAF1;
 	private static final int C_MUTED = 0xFF8794A6;
 
-	private static final int W = 360, H = 230, MAX_ROWS = 7;
+	private static final int W = 360, H = 230;
+	private static final int ROWS_TOP = 64, ROW_HEIGHT = 22, VISIBLE_ROWS = 7;
 
 	private EditBox search;
 	private EditBox reason;
-	private String selected = null;
+	private String selected;
 	private final List<Button> rows = new ArrayList<>();
 	private final List<Button> actions = new ArrayList<>();
 	private int left, top;
+	private int scrollOffset;
 
 	public AdminScreen() {
 		super(Component.literal("Admin Panel"));
@@ -43,7 +45,10 @@ public class AdminScreen extends Screen {
 
 		search = new EditBox(this.font, left + 12, top + 40, 150, 18, Component.literal("Пошук"));
 		search.setHint(Component.literal("Пошук гравця…"));
-		search.setResponder(s -> refreshList());
+		search.setResponder(s -> {
+			scrollOffset = 0;
+			refreshList();
+		});
 		addRenderableWidget(search);
 		setInitialFocus(search);
 
@@ -55,61 +60,87 @@ public class AdminScreen extends Screen {
 		int bx = left + 178, bw = (W - 190 - 6) / 2, by = top + 100;
 		addAction("Кік", bx, by, bw, () -> run("kick " + selected + reasonSuffix()));
 		addAction("Бан", bx + bw + 6, by, bw, () -> run("ban " + selected + reasonSuffix()));
-		addAction("Блискавка", bx, by + 26, bw, () -> run("execute at " + selected + " run summon minecraft:lightning_bolt"));
+		addAction("Блискавка", bx, by + 26, bw,
+				() -> run("execute at " + selected + " run summon minecraft:lightning_bolt"));
 		addAction("ТП до нього", bx + bw + 6, by + 26, bw, () -> run("tp " + selected));
-		addAction("Мут", bx, by + 52, bw, () -> run("mute " + selected + reasonSuffix()));
-		addAction("Закрити", bx + bw + 6, by + 52, bw, this::onClose);
+		addAction("Закрити", bx, by + 52, W - 190, this::onClose);
 
 		refreshList();
 	}
 
-	private void addAction(String label, int x, int y, int w, Runnable r) {
-		Button b = Button.builder(Component.literal(label), btn -> r.run()).bounds(x, y, w, 20).build();
-		b.active = false;
-		actions.add(b);
-		addRenderableWidget(b);
+	private void addAction(String label, int x, int y, int w, Runnable action) {
+		Button button = Button.builder(Component.literal(label), btn -> action.run())
+				.bounds(x, y, w, 20).build();
+		button.active = false;
+		actions.add(button);
+		addRenderableWidget(button);
 	}
 
 	private String reasonSuffix() {
-		String r = reason.getValue().replaceAll("[\\r\\n]", " ").trim();
-		return r.isEmpty() ? "" : " " + r;
+		String value = reason.getValue().replaceAll("[\\r\\n]", " ").trim();
+		return value.isEmpty() ? "" : " " + value;
 	}
 
 	private void run(String command) {
 		if (selected == null || Minecraft.getInstance().getConnection() == null) return;
+		// Команди надсилаються серверу; ванільні команди самі перевіряють рівень прав.
 		Minecraft.getInstance().getConnection().sendCommand(command);
 	}
 
 	private List<String> onlineNames() {
-		var conn = Minecraft.getInstance().getConnection();
+		var connection = Minecraft.getInstance().getConnection();
 		List<String> names = new ArrayList<>();
-		if (conn == null) return names;
-		String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
-		for (PlayerInfo info : conn.getOnlinePlayers()) {
-			String n = info.getProfile().name();
-			if (q.isEmpty() || n.toLowerCase(Locale.ROOT).contains(q)) names.add(n);
+		if (connection == null) return names;
+
+		String query = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
+		for (PlayerInfo info : connection.getOnlinePlayers()) {
+			String name = info.getProfile().name();
+			if (query.isEmpty() || name.toLowerCase(Locale.ROOT).contains(query)) names.add(name);
 		}
-		names.sort(Comparator.comparing(s -> s.toLowerCase(Locale.ROOT)));
+		names.sort(Comparator.comparing(name -> name.toLowerCase(Locale.ROOT)));
 		return names;
 	}
 
 	private void refreshList() {
-		for (Button b : rows) removeWidget(b);
+		for (Button button : rows) removeWidget(button);
 		rows.clear();
+
 		List<String> names = onlineNames();
-		for (int i = 0; i < Math.min(MAX_ROWS, names.size()); i++) {
-			String n = names.get(i);
-			String label = n.equals(selected) ? "▶ " + n : n;
-			Button b = Button.builder(Component.literal(label), btn -> {
-				selected = n;
-				for (Button a : actions) a.active = true;
+		int maxOffset = Math.max(0, names.size() - VISIBLE_ROWS);
+		scrollOffset = Math.max(0, Math.min(scrollOffset, maxOffset));
+
+		int end = Math.min(names.size(), scrollOffset + VISIBLE_ROWS);
+		for (int index = scrollOffset; index < end; index++) {
+			String name = names.get(index);
+			String label = name.equals(selected) ? "▶ " + name : name;
+			int row = index - scrollOffset;
+			Button button = Button.builder(Component.literal(label), btn -> {
+				selected = name;
 				refreshList();
-			}).bounds(left + 12, top + 64 + i * 22, 150, 20).build();
-			rows.add(b);
-			addRenderableWidget(b);
+			}).bounds(left + 12, top + ROWS_TOP + row * ROW_HEIGHT, 150, 20).build();
+			rows.add(button);
+			addRenderableWidget(button);
 		}
-		boolean has = selected != null;
-		for (int i = 0; i < actions.size() - 1; i++) actions.get(i).active = has;
+
+		boolean hasSelection = selected != null;
+		for (int i = 0; i < actions.size() - 1; i++) actions.get(i).active = hasSelection;
+	}
+
+	@Override
+	public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+		boolean overPlayerList = mouseX >= left + 6 && mouseX <= left + 168
+				&& mouseY >= top + 34 && mouseY <= top + H - 6;
+		if (overPlayerList) {
+			int total = onlineNames().size();
+			int maxOffset = Math.max(0, total - VISIBLE_ROWS);
+			if (maxOffset > 0 && verticalAmount != 0) {
+				scrollOffset = Math.max(0, Math.min(maxOffset,
+						scrollOffset + (verticalAmount < 0 ? 1 : -1)));
+				refreshList();
+			}
+			return true;
+		}
+		return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
 	}
 
 	@Override
@@ -128,10 +159,16 @@ public class AdminScreen extends Screen {
 		super.extractRenderState(g, mouseX, mouseY, partialTick);
 		g.text(this.font, "ADMIN PANEL", left + 12, top + 10, C_TEXT, true);
 		int online = onlineNames().size();
-		g.text(this.font, "Онлайн: " + online, left + W - 70, top + 10, C_MUTED, true);
+		String onlineLabel = "Онлайн: " + online;
+		g.text(this.font, onlineLabel, left + W - this.font.width(onlineLabel) - 12, top + 10, C_MUTED, true);
 		g.text(this.font, selected == null ? "Гравець не вибраний" : "Вибрано: " + selected,
 				left + 178, top + 72, selected == null ? C_MUTED : C_ACCENT, true);
-		if (online == 0) g.text(this.font, "Нікого не знайдено", left + 14, top + 68, C_MUTED, true);
+		if (online == 0) {
+			g.text(this.font, "Нікого не знайдено", left + 14, top + 68, C_MUTED, true);
+		} else if (online > VISIBLE_ROWS) {
+			String scrollHint = "↑↓ Прокрутка";
+			g.text(this.font, scrollHint, left + 14, top + H - 17, C_MUTED, true);
+		}
 	}
 
 	@Override
