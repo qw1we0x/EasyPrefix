@@ -59,13 +59,13 @@ public class AdminScreen extends Screen {
 		addRenderableWidget(reason);
 
 		muteDuration = new EditBox(this.font, left + 178, top + 64, W - 190, 18, Component.literal("Тривалість мута"));
-		muteDuration.setHint(Component.literal("Час мута: 1m / 10m / 1h / 1d"));
+		muteDuration.setHint(Component.literal("Час мута/бану: 1m / 10m / 1h / 1d"));
 		muteDuration.setMaxLength(8);
 		addRenderableWidget(muteDuration);
 
 		int bx = left + 178, gap = 6, bw = (W - 190 - gap) / 2, by = top + 100;
 		addTargetAction("Кік", bx, by, bw, "kick");
-		addTargetAction("Бан", bx + bw + gap, by, bw, "ban");
+		addTimedBanAction(bx + bw + gap, by, bw);
 		addMuteAction(bx, by + 26, bw);
 		addTargetAction("Виживання", bx + bw + gap, by + 26, bw, "gamemode survival");
 		addTargetAction("Спостерігач", bx, by + 52, bw, "gamemode spectator");
@@ -80,6 +80,22 @@ public class AdminScreen extends Screen {
 		Button button = Button.builder(Component.literal(label), btn ->
 				runTarget(command.startsWith("gamemode ") ? command + " " + selected : command + " " + selected + reasonSuffix()))
 				.bounds(x, y, w, 20).build();
+		button.active = false;
+		targetActions.add(button);
+		addRenderableWidget(button);
+	}
+
+	private void addTimedBanAction(int x, int y, int w) {
+		Button button = Button.builder(Component.literal("Бан"), btn -> {
+			if (selected == null) return;
+			String duration = muteDuration.getValue().trim();
+			if (!duration.matches("(?i)\\d+[smhd]")) {
+				Minecraft.getInstance().player.sendSystemMessage(Component.literal("§cВкажи час: 1m, 10m, 1h або 1d"));
+				return;
+			}
+			// Тимчасовий бан: /tempban <гравець> <час> [причина].
+			run("tempban " + selected + " " + duration + reasonSuffix());
+		}).bounds(x, y, w, 20).build();
 		button.active = false;
 		targetActions.add(button);
 		addRenderableWidget(button);
