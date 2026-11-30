@@ -1,0 +1,3 @@
+#!/bin/sh
+# Minimal launcher; CI uses the installed Gradle distribution.
+exec gradle "$@"
