@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "adminpanel",
+  "version": "${version}",
+  "name": "Admin Panel",
+  "description": "Адмін-панель на Right Shift: kick, ban, mute, удар блискавкою, телепорт до гравця. Лише для операторів.",
+  "authors": ["You"],
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["com.adminpanel.AdminPanel"],
+    "client": ["com.adminpanel.client.AdminPanelClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
