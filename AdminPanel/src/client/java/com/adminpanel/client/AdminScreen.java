@@ -78,14 +78,30 @@ public class AdminScreen extends Screen {
 
 	private void addTargetAction(String label, int x, int y, int w, String command) {
 		Button button = Button.builder(Component.literal(label), btn ->
-				runTarget(command + " " + selected + reasonSuffix()))
+				runTarget(command.startsWith("gamemode ") ? command + " " + selected : command + " " + selected + reasonSuffix()))
 				.bounds(x, y, w, 20).build();
 		button.active = false;
 		targetActions.add(button);
 		addRenderableWidget(button);
 	}
 
-	private void addMuteAction(int x, int y, int w) {\n\t\tButton button = Button.builder(Component.literal("Мут"), btn -> {\n\t\t\tif (selected == null) return;\n\t\t\tString duration = muteDuration.getValue().trim();\n\t\t\tif (!duration.matches("(?i)\\\\d+[smhd]")) {\n\t\t\t\tMinecraft.getInstance().player.sendSystemMessage(Component.literal("§cВкажи час: 1m, 10m, 1h або 1d"));\n\t\t\t\treturn;\n\t\t\t}\n\t\t\t// Синтаксис EssentialsX: /mute <гравець> [час] [причина].\n\t\t\trun("mute " + selected + " " + duration + reasonSuffix());\n\t\t}).bounds(x, y, w, 20).build();\n\t\tbutton.active = false;\n\t\ttargetActions.add(button);\n\t\taddRenderableWidget(button);\n\t}\n\n\tprivate void addAction(String label, int x, int y, int w, Runnable action) {
+	private void addMuteAction(int x, int y, int w) {
+		Button button = Button.builder(Component.literal("Мут"), btn -> {
+			if (selected == null) return;
+			String duration = muteDuration.getValue().trim();
+			if (!duration.matches("(?i)\\d+[smhd]")) {
+				Minecraft.getInstance().player.sendSystemMessage(Component.literal("§cВкажи час: 1m, 10m, 1h або 1d"));
+				return;
+			}
+			// EssentialsX: /mute <гравець> [час] [причина].
+			run("mute " + selected + " " + duration + reasonSuffix());
+		}).bounds(x, y, w, 20).build();
+		button.active = false;
+		targetActions.add(button);
+		addRenderableWidget(button);
+	}
+
+	private void addAction(String label, int x, int y, int w, Runnable action) {
 		addRenderableWidget(Button.builder(Component.literal(label), btn -> action.run())
 				.bounds(x, y, w, 20).build());
 	}
